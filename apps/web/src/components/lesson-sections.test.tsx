@@ -71,4 +71,16 @@ describe('LessonSections', () => {
     expect(screen.getByRole('button', { name: /2\. AKSI/ }).textContent).toContain('Sudah dikerjakan');
     expect(screen.getByRole('button', { name: /3\. ASESMEN/ }).getAttribute('aria-expanded')).toBe('true');
   });
+
+  it('beforeprint memasang semua panel (untuk dicetak) tanpa menandai bagian tertutup sebagai dibaca', () => {
+    render(<LessonSections blocks={blocks} lessonId="l4" userId="u1" scenarios={[summary(null)]} renderScenario={() => <p>SKENARIO</p>} />);
+    expect(screen.queryByText('SKENARIO')).toBeNull();
+    expect(screen.queryByText('☐ Checklist', { exact: false })).toBeNull();
+    window.dispatchEvent(new Event('beforeprint'));
+    expect(screen.getByText('SKENARIO')).toBeTruthy();
+    expect(screen.getByText('Checklist', { exact: false })).toBeTruthy();
+    // Status buka/tutup di layar tidak berubah; hanya bagian yang dibuka yang tercentang.
+    expect(screen.getByRole('button', { name: /3\. ASESMEN/ }).getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByText('1 dari 3 bagian selesai')).toBeTruthy();
+  });
 });

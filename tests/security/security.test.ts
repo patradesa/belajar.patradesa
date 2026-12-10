@@ -1,6 +1,7 @@
 /** Uji keamanan: authN/Z, IDOR, CSRF, dev-login, OAuth state/PKCE, Turnstile, R2 privat, upload, header, injeksi. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Client, ORIGIN, createHarness, readyLearner, seedDemoCourse, type Harness } from '../helpers/harness';
+import { contentDisposition } from '../../apps/api/src/lib/http';
 
 let h: Harness;
 let admin: Client;
@@ -222,6 +223,9 @@ describe('konten & berkas', () => {
     expect(f.status).toBe(200);
     expect(f.headers.get('content-type')).toBe('application/pdf');
     expect(f.headers.get('cache-control')).toContain('no-store');
+    // Nama unduhan mengikuti judul materi (bukan selalu "materi.pdf").
+    expect(f.headers.get('content-disposition')).toBe(contentDisposition(detail.body.lessons[0].title, 'pdf'));
+    expect(f.headers.get('content-disposition')).toContain("filename*=UTF-8''");
     // Kunci objek R2 tidak dibocorkan ke learner.
     const content = await learner.json('GET', `/api/v1/lessons/${lid}/content`);
     expect(content.body.fileUrl).toBe(`/api/v1/lessons/${lid}/file`);

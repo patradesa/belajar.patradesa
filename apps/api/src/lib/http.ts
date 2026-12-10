@@ -56,3 +56,22 @@ export function param(c: Context, name: string): string {
   if (!v || !/^[A-Za-z0-9_-]{3,80}$/.test(v)) throw notFound();
   return v;
 }
+
+/**
+ * Header Content-Disposition untuk unduhan berkas: nama dari judul (mis. judul materi).
+ * `filename` = versi ASCII aman (huruf/angka/-/_ saja) untuk peramban lama;
+ * `filename*` = UTF-8 lengkap (RFC 6266/5987) untuk peramban modern.
+ */
+export function contentDisposition(title: string, ext: string, type: 'inline' | 'attachment' = 'inline', fallback = 'materi'): string {
+  const base = title.normalize('NFKC').replace(/[\p{Cc}/\\:*?"<>|]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 120).trim();
+  const ascii =
+    base
+      .normalize('NFKD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^A-Za-z0-9._-]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^[-.]+|[-.]+$/g, '')
+      .slice(0, 80) || fallback;
+  const utf8 = encodeURIComponent(`${base || fallback}.${ext}`).replace(/['()*]/g, (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `${type}; filename="${ascii}.${ext}"; filename*=UTF-8''${utf8}`;
+}

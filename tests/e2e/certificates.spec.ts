@@ -4,6 +4,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { isA4, pdfPageSizes } from './pdf-size';
 
 async function axe(page: Page, label: string) {
   const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
@@ -74,6 +75,10 @@ test('demo penilaian → review esai → sertifikat terbit → halaman cetak →
   await expect(page.getByRole('img', { name: /Kode QR verifikasi: http:\/\/127\.0\.0\.1:8799\/v\// })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Cetak / simpan PDF' })).toBeEnabled();
   await axe(page, 'halaman sertifikat');
+  // Cetak sertifikat tetap A4 mendatar (halaman bernama `sertifikat`), walau bawaan cetak kini A4 tegak.
+  const sizes = pdfPageSizes(await page.pdf({ preferCSSPageSize: true }));
+  expect(sizes.length).toBeGreaterThan(0);
+  for (const s of sizes) expect(isA4(s, 'landscape'), JSON.stringify(s)).toBe(true);
 
   // Cabut dari tab Sertifikat → halaman cetak menandai dicabut.
   await page.goto('/admin/sertifikat');

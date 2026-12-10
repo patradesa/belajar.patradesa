@@ -1145,10 +1145,22 @@ th {
   opacity: 0.35;
   pointer-events: none;
 }
+/*
+ * Cetak. Bawaan semua halaman: A4 tegak (materi, panduan, dll.).
+ * Sertifikat memakai halaman bernama `sertifikat` (A4 mendatar) — hanya dokumen yang memuat .cert-sheet.
+ */
+@page {
+  size: A4 portrait;
+  margin: 15mm 14mm;
+}
+@page sertifikat {
+  size: A4 landscape;
+  margin: 10mm;
+}
 @media print {
-  @page {
-    size: A4 landscape;
-    margin: 10mm;
+  body:has(.cert-sheet),
+  .cert-sheet {
+    page: sertifikat;
   }
   .skip-link,
   .site-header,
@@ -1173,6 +1185,63 @@ th {
   .cert-sheet,
   .cert-sheet-inner {
     break-inside: avoid;
+  }
+
+  /* Halaman materi: satu kolom selebar kertas, tanpa panel progres/AI dan tombol. */
+  .reader-layout {
+    display: block;
+  }
+  .reader-layout > aside,
+  .sec-summary,
+  .sec-next,
+  .sec-state,
+  .sec-chevron,
+  .reader-layout .btn,
+  .reader-layout .btn-row {
+    display: none !important;
+  }
+  /* Semua bagian accordion terbuka saat dicetak (panel dipasang oleh LessonSections saat beforeprint). */
+  .sec-panel[hidden] {
+    display: block !important;
+  }
+  .sec {
+    overflow: visible;
+    border-left-width: 4px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sec-toggle {
+    min-height: 0;
+    padding: var(--space-2) var(--space-3);
+  }
+  .sec-panel {
+    padding: var(--space-3) var(--space-4);
+  }
+  /* Kotak & elemen pendek tidak terpotong di tengah halaman; judul tidak tertinggal di dasar halaman. */
+  .sec-head,
+  .prose h2,
+  .prose h3,
+  .prose h4 {
+    break-after: avoid;
+  }
+  .callout,
+  .card,
+  .scn,
+  .scn-slot,
+  .prose blockquote,
+  .prose pre,
+  .prose table,
+  .prose figure,
+  .prose img,
+  .prose li {
+    break-inside: avoid;
+  }
+  .prose p {
+    orphans: 3;
+    widows: 3;
+  }
+  .reader-layout .card {
+    box-shadow: none;
   }
 }
 
