@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { scenarioKeys, type Block, type LessonScenarioSummary } from '@patradesa/shared';
 import { BlockRenderer } from './BlockRenderer';
 import { Icon } from './Icon';
@@ -96,6 +97,14 @@ export function LessonSections({
   // Panel yang pernah dibuka tetap terpasang (skenario tidak kehilangan langkahnya saat ditutup).
   const [mounted, setMounted] = useState<Set<number>>(() => new Set(open));
 
+  // Cetak/simpan PDF: pasang semua panel sebelum peramban menata halaman cetak (CSS print membuka panel tertutup).
+  // flushSync wajib — `beforeprint` sinkron, render React biasa terlambat untuk pratinjau cetak.
+  useEffect(() => {
+    const mountAll = () => flushSync(() => setMounted((prev) => (prev.size === sections.length ? prev : new Set(sections.map((_, i) => i)))));
+    window.addEventListener('beforeprint', mountAll);
+    return () => window.removeEventListener('beforeprint', mountAll);
+  }, [sections]);
+
   const toggle = (i: number) => {
     setOpen((prev) => {
       const n = new Set(prev);
@@ -164,7 +173,8 @@ export function LessonSections({
               {mounted.has(i) && (
                 <>
                   <BlockRenderer blocks={s.blocks} renderScenario={scenarioRenderer} />
-                  {!hasScenario && <EndOfSection onSeen={() => markRead(i)} />}
+                  {/* Hanya panel terbuka yang dapat menandai "sudah dibaca" (panel yang dipasang untuk dicetak tidak). */}
+                  {!hasScenario && isOpen && <EndOfSection onSeen={() => markRead(i)} />}
                   {i + 1 < sections.length && (
                     <div className="sec-next">
                       <button

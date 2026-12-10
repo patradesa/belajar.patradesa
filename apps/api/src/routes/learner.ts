@@ -14,7 +14,7 @@ import {
   type MeResponse,
 } from '@patradesa/shared';
 import type { AppEnv, Deps } from '../env';
-import { HttpError, notFound, param, readJson } from '../lib/http';
+import { HttpError, contentDisposition, notFound, param, readJson } from '../lib/http';
 import { enforceRateLimit } from '../lib/rateLimit';
 import { newId } from '../lib/crypto';
 import { csrfTokenFor, currentUser, hasRole, requireAuth } from '../middleware/auth';
@@ -262,7 +262,7 @@ export function learnerRoutes(deps: Deps) {
     return new Response(obj.body, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': 'inline; filename="materi.pdf"',
+        'Content-Disposition': contentDisposition(acc.lesson_title, 'pdf'),
         'Cache-Control': 'private, no-store',
         'X-Content-Type-Options': 'nosniff',
         'Content-Security-Policy': "default-src 'none'; frame-ancestors 'self'",

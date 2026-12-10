@@ -135,7 +135,7 @@ export function LessonPage({ id }: { id: string }) {
 
   return (
     <div className="stack">
-      <p>
+      <p className="no-print">
         <Link href={`/kelas/${data.courseId}`}>← Kembali ke kelas</Link>
       </p>
       <PageTitle>{data.title}</PageTitle>
