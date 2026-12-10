@@ -35,6 +35,9 @@ const child = spawn(
     // Sertifikat Studio tiruan (tests/e2e/mock-studio.ts, dijalankan global-setup).
     '--var',
     'SERTIFIKAT_BASE_URL:http://127.0.0.1:8799',
+    // wrangler.toml mengisi SERTIFIKAT_API_URL ke Studio produksi (pages.dev); e2e wajib ke tiruan.
+    '--var',
+    'SERTIFIKAT_API_URL:http://127.0.0.1:8799',
     '--var',
     'SERTIFIKAT_INTEGRATION_SECRET:e2e-sertifikat-secret-not-for-production-0123456789',
   ],
